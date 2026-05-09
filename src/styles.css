@@ -1386,6 +1386,10 @@ h3 {
   font-weight: 700;
 }
 
+.plan-copy-minimal span {
+  font-size: 13px;
+}
+
 .schedule-list {
   display: grid;
 }

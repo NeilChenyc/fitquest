@@ -418,8 +418,7 @@ function SetupPage({ profile, setProfile, bmi, onSubmit }: { profile: Profile; s
           <strong>FITQUEST</strong>
           <span>校园运动冒险</span>
         </div>
-        <h1>生成你的专属训练计划</h1>
-        <p className="subcopy">填写信息，让AI帮你生成一周训练计划</p>
+        <p className="subcopy">填写信息，AI帮你生成一周训练计划</p>
       </div>
 
       <Card className="setup-card">
