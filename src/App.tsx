@@ -7,11 +7,13 @@ import {
   Dumbbell,
   Flame,
   Home,
+  ImagePlus,
   type LucideIcon,
   Medal,
   MessageCircle,
   RefreshCw,
   Rocket,
+  Search,
   Swords,
   Trophy,
   Users,
@@ -20,11 +22,11 @@ import {
 import { type ReactNode, useMemo, useState } from "react";
 import { badges, campusLeaders, challenges, friendLeaders, initialFeed, initialTeam, teamLeaders, teamMembers, trainingLibrary } from "./data";
 import { allTasksWithReasons, generatePlan } from "./recommendation";
-import type { BadgeCategory, DurationPreference, Experience, FeedItem, Feeling, GeneratedPlan, Goal, Profile, RecommendedTask, RewardPayload, TaskCategory, TrainingTask } from "./types";
+import type { BadgeCategory, Experience, FeedItem, Feeling, GeneratedPlan, Goal, Profile, RecommendedTask, RewardPayload, TaskCategory, TrainingTask } from "./types";
 import { bmiLabel, calculateBmi, getLevel, levelProgress, nextLevelXp, planTaskIds, progress, rewardText, unlockedBadges } from "./utils";
 
 type NavKey = "home" | "tasks" | "checkin" | "achievements" | "social";
-type TaskTab = "推荐任务" | TaskCategory;
+type TaskTab = "推荐训练" | TaskCategory;
 type SocialTab = "好友动态" | "我的小队" | "排行榜";
 type BoardTab = "好友榜" | "小队榜" | "校园榜" | "目标榜";
 type GoalBoard = "减脂榜" | "增肌榜" | "健康榜" | "体能榜";
@@ -40,8 +42,7 @@ const navItems: Array<{ key: NavKey; label: string; icon: LucideIcon }> = [
 const goalOptions: Goal[] = ["减脂", "增肌", "保持健康", "提升体能"];
 const experienceOptions: Experience[] = ["新手", "有一定基础", "经常运动"];
 const frequencyOptions: Profile["frequency"][] = ["每周 2 次", "每周 3 次", "每周 4 次", "每周 5 次以上"];
-const durationOptions: DurationPreference[] = ["10-15 分钟", "20-30 分钟", "30-45 分钟", "45 分钟以上"];
-const taskTabs: TaskTab[] = ["推荐任务", "有氧运动", "力量训练", "综合训练", "球类运动"];
+const taskTabs: TaskTab[] = ["推荐训练", "有氧运动", "力量训练", "综合训练", "球类运动"];
 const badgeTabs: Array<"全部" | BadgeCategory> = ["全部", "连续打卡", "目标成就", "力量成就", "小队成就"];
 const socialTabs: SocialTab[] = ["好友动态", "我的小队", "排行榜"];
 const boardTabs: BoardTab[] = ["好友榜", "小队榜", "校园榜", "目标榜"];
@@ -62,7 +63,7 @@ function App() {
   const [plan, setPlan] = useState<GeneratedPlan | null>(null);
   const [editingProfile, setEditingProfile] = useState(true);
   const [activeNav, setActiveNav] = useState<NavKey>("home");
-  const [taskTab, setTaskTab] = useState<TaskTab>("推荐任务");
+  const [taskTab, setTaskTab] = useState<TaskTab>("推荐训练");
   const [badgeTab, setBadgeTab] = useState<"全部" | BadgeCategory>("全部");
   const [socialTab, setSocialTab] = useState<SocialTab>("好友动态");
   const [boardTab, setBoardTab] = useState<BoardTab>("好友榜");
@@ -76,7 +77,9 @@ function App() {
   const [actualDuration, setActualDuration] = useState(20);
   const [feeling, setFeeling] = useState<Feeling>("正常");
   const [isPublic, setIsPublic] = useState(true);
+  const [checkinImageName, setCheckinImageName] = useState("");
   const [completedTasks, setCompletedTasks] = useState<TrainingTask[]>([]);
+  const [extraTodayTasks, setExtraTodayTasks] = useState<TrainingTask[]>([]);
   const [reward, setReward] = useState<RewardPayload | null>(null);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const [teamNotice, setTeamNotice] = useState("");
@@ -98,16 +101,18 @@ function App() {
   }
 
   function regeneratePlan() {
-    const nextPlan = generatePlan(profile);
-    setPlan(nextPlan);
-    setSelectedTaskId(nextPlan.today.task.id);
-    setActualDuration(nextPlan.today.task.duration);
+    setEditingProfile(true);
   }
 
   function openCheckin(task: TrainingTask) {
     setSelectedTaskId(task.id);
     setActualDuration(task.duration);
     setActiveNav("checkin");
+  }
+
+  function addTodayTraining(task: TrainingTask) {
+    setExtraTodayTasks((items) => items.some((item) => item.id === task.id) ? items : [...items, task]);
+    setActiveNav("home");
   }
 
   function completeCheckin() {
@@ -155,6 +160,7 @@ function App() {
           streak={streak}
           team={team}
           feed={feed}
+          extraTodayTasks={extraTodayTasks}
           level={currentLevel}
           bmi={bmi}
           onCheckin={openCheckin}
@@ -173,6 +179,7 @@ function App() {
           completedIds={new Set(completedTasks.map((task) => task.id))}
           planIds={planIds}
           onCheckin={openCheckin}
+          onAddToday={addTodayTraining}
         />
       );
     }
@@ -192,6 +199,8 @@ function App() {
           setFeeling={setFeeling}
           isPublic={isPublic}
           setIsPublic={setIsPublic}
+          imageName={checkinImageName}
+          setImageName={setCheckinImageName}
           reason={recommendedReasons.get(selectedTask.id)}
           onComplete={completeCheckin}
         />
@@ -300,7 +309,6 @@ function SetupPage({ profile, setProfile, bmi, onSubmit }: { profile: Profile; s
         }}
       />
       <ChoiceBlock title="每周运动频率" options={frequencyOptions} selected={[profile.frequency]} onToggle={(value) => setProfile({ ...profile, frequency: value as Profile["frequency"] })} />
-      <ChoiceBlock title="单次运动时长" options={durationOptions} selected={[profile.duration]} onToggle={(value) => setProfile({ ...profile, duration: value as DurationPreference })} />
       <Button className="primary-action" onClick={onSubmit}>生成我的训练计划 <ChevronRight size={18} /></Button>
     </section>
   );
@@ -314,13 +322,14 @@ function Dashboard(props: {
   streak: number;
   team: typeof initialTeam;
   feed: FeedItem[];
+  extraTodayTasks: TrainingTask[];
   level: ReturnType<typeof getLevel>;
   bmi: number;
   onCheckin: (task: TrainingTask) => void;
   onRegenerate: () => void;
   onEditProfile: () => void;
 }) {
-  const { profile, plan, xp, coins, streak, team, feed, level, bmi, onCheckin, onRegenerate, onEditProfile } = props;
+  const { profile, plan, xp, coins, streak, team, feed, extraTodayTasks, level, bmi, onCheckin, onRegenerate, onEditProfile } = props;
   return (
     <section className="page dashboard">
       <Header title="今日状态" subtitle="Neil 的校园运动任务板" />
@@ -346,20 +355,32 @@ function Dashboard(props: {
       </Card>
 
       <Card>
-        <SectionTitle icon={BadgeCheck} title="AI 推荐计划" action={<button className="text-button" onClick={onRegenerate}><RefreshCw size={14} /> 重新生成</button>} />
+        <SectionTitle icon={BadgeCheck} title="AI 推荐计划" action={<button className="text-button" onPointerDown={onRegenerate} onClick={onRegenerate}><RefreshCw size={14} /> 重新生成</button>} />
         <div className="plan-copy">
           <strong>当前目标：{plan.goalSummary}</strong>
           <span>AI 推荐计划：{plan.weeklyStatement}</span>
           <span>本周重点：{plan.weeklyFocus}</span>
-          <p>{plan.overallReason}</p>
         </div>
         <Button variant="ghost" onClick={onEditProfile}>调整目标</Button>
       </Card>
 
       <Card className="today-card">
-        <SectionTitle icon={CalendarDays} title="今日任务" />
+        <SectionTitle icon={CalendarDays} title="今日训练" />
         <TaskMini task={plan.today.task} reason={plan.today.reason} status={plan.today.status} />
         <Button onClick={() => onCheckin(plan.today.task)}>去打卡 <ChevronRight size={17} /></Button>
+        {extraTodayTasks.length > 0 && (
+          <div className="today-added-list">
+            {extraTodayTasks.map((task) => (
+              <div className="today-added-row" key={task.id}>
+                <div>
+                  <strong>{task.name}</strong>
+                  <span>{task.category} · {task.duration} 分钟</span>
+                </div>
+                <button onClick={() => onCheckin(task)}>去打卡</button>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
 
       <Card>
@@ -396,7 +417,7 @@ function Dashboard(props: {
   );
 }
 
-function TaskCenter({ plan, profile, tab, setTab, completedIds, planIds, onCheckin }: {
+function TaskCenter({ plan, profile, tab, setTab, completedIds, planIds, onCheckin, onAddToday }: {
   plan: GeneratedPlan;
   profile: Profile;
   tab: TaskTab;
@@ -404,23 +425,60 @@ function TaskCenter({ plan, profile, tab, setTab, completedIds, planIds, onCheck
   completedIds: Set<string>;
   planIds: Set<string>;
   onCheckin: (task: TrainingTask) => void;
+  onAddToday: (task: TrainingTask) => void;
 }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const visible: RecommendedTask[] = useMemo(() => {
-    if (tab === "推荐任务") return plan.recommendations;
+    if (tab === "推荐训练") return plan.recommendations;
     return allTasksWithReasons(profile).filter((item) => item.task.category === tab);
   }, [plan, profile, tab]);
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return [];
+    return allTasksWithReasons(profile).filter(({ task }) => (
+      task.name.toLowerCase().includes(query) ||
+      task.category.toLowerCase().includes(query) ||
+      task.description.toLowerCase().includes(query)
+    )).slice(0, 6);
+  }, [profile, searchQuery]);
   return (
     <section className="page checkin-page">
-      <Header title="任务中心" subtitle="推荐任务与完整训练库" />
+      <Header
+        title="训练中心"
+        subtitle="完整训练库"
+        action={<button className="icon-action" aria-label="搜索训练" onClick={() => setSearchOpen((value) => !value)}><Search size={18} /></button>}
+      />
+      {searchOpen && (
+        <Card className="search-panel">
+          <label className="input-label">搜索训练</label>
+          <input className="search-input" autoFocus value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="输入训练名称、类型或关键词" />
+          <div className="search-results">
+            {searchQuery.trim() && searchResults.length === 0 && <p className="micro-note">没有找到匹配训练</p>}
+            {searchResults.map(({ task, reason }) => (
+              <button key={task.id} onClick={() => {
+                setSearchOpen(false);
+                setSearchQuery("");
+                onCheckin(task);
+              }}>
+                <strong>{task.name}</strong>
+                <span>{task.category} · {task.duration} 分钟 · {rewardText(task)}</span>
+                <small>{reason}</small>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
       <Tabs items={taskTabs} active={tab} onChange={(item) => setTab(item as TaskTab)} />
       <div className="task-list">
         {visible.map(({ task, reason }) => (
           <TaskCard
             key={task.id}
             task={task}
-            reason={tab === "推荐任务" ? reason : undefined}
+            reason={tab === "推荐训练" ? reason : undefined}
             status={completedIds.has(task.id) ? "已完成" : planIds.has(task.id) ? "未完成" : "未开始"}
             onClick={() => onCheckin(task)}
+            onAddToday={() => onAddToday(task)}
           />
         ))}
       </div>
@@ -439,10 +497,12 @@ function CheckinPage(props: {
   setFeeling: (value: Feeling) => void;
   isPublic: boolean;
   setIsPublic: (value: boolean) => void;
+  imageName: string;
+  setImageName: (value: string) => void;
   reason?: string;
   onComplete: () => void;
 }) {
-  const { plan, selectedTask, selectedTaskId, setSelectedTaskId, actualDuration, setActualDuration, feeling, setFeeling, isPublic, setIsPublic, reason, onComplete } = props;
+  const { plan, selectedTask, selectedTaskId, setSelectedTaskId, actualDuration, setActualDuration, feeling, setFeeling, isPublic, setIsPublic, imageName, setImageName, reason, onComplete } = props;
   const taskOptions = [...plan.days.map((day) => day.task), ...trainingLibrary.filter((task) => !plan.days.some((day) => day.task.id === task.id))];
   return (
     <section className="page">
@@ -457,16 +517,22 @@ function CheckinPage(props: {
         <TaskMini task={selectedTask} reason={reason} status="进行中" />
       </Card>
       <Card>
-        <div className="field-grid two">
+        <div className="field-grid two checkin-details">
           <label className="number-field">
             <span>实际运动时长</span>
             <input type="number" min={1} value={actualDuration} onChange={(event) => setActualDuration(Number(event.target.value))} />
             <small>分钟</small>
           </label>
-          <label className="switch-card">
-            <span>公开到动态</span>
-            <input type="checkbox" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} />
-          </label>
+          <div className="checkin-side-tools">
+            <button className={isPublic ? "public-pill active" : "public-pill"} onClick={() => setIsPublic(!isPublic)}>
+              {isPublic ? "公开动态" : "仅自己看"}
+            </button>
+            <label className="upload-box">
+              <ImagePlus size={20} />
+              <span>{imageName || "上传打卡图片"}</span>
+              <input type="file" accept="image/*" onChange={(event) => setImageName(event.target.files?.[0]?.name ?? "")} />
+            </label>
+          </div>
         </div>
         <div className="feeling-group">
           {feelings.map((item) => <button key={item} className={feeling === item ? "choice selected" : "choice"} onClick={() => setFeeling(item)}>{item}</button>)}
@@ -545,7 +611,7 @@ function Social(props: {
   const { tab, setTab, boardTab, setBoardTab, goalBoard, setGoalBoard, feed, team, feedback, setFeedback, teamNotice, setTeamNotice } = props;
   return (
     <section className="page">
-      <Header title="社交激励" subtitle="小队、好友与排行榜" />
+      <Header title="我的搭子" subtitle="小队、好友与排行榜" />
       <Tabs items={socialTabs} active={tab} onChange={(item) => setTab(item as SocialTab)} />
       {tab === "好友动态" && (
         <div className="task-list">
@@ -620,16 +686,16 @@ function RankRows({ rows }: { rows: Array<{ left: string; mid: string; right: st
   return <div className="rank-list">{rows.map((row) => <div className="rank-row" key={row.left}><strong>{row.left}</strong><span>{row.mid}</span><b>{row.right}</b></div>)}</div>;
 }
 
-function TaskCard({ task, reason, status, onClick }: { task: TrainingTask; reason?: string; status: string; onClick: () => void }) {
+function TaskCard({ task, reason, status, onClick, onAddToday }: { task: TrainingTask; reason?: string; status: string; onClick: () => void; onAddToday: () => void }) {
   return (
     <Card className="task-card">
-      <TaskMini task={task} reason={reason} status={status} />
-      <Button variant={status === "已完成" ? "ghost" : "solid"} onClick={onClick}>{status === "已完成" ? "再次打卡" : status === "未开始" ? "开始任务" : "去打卡"}</Button>
+      <TaskMini task={task} reason={reason} status={status} plainReward hideStatus />
+      <Button variant={status === "已完成" ? "ghost" : "solid"} onClick={status === "已完成" ? onAddToday : onClick}>{status === "已完成" ? "添加到今日训练" : status === "未开始" ? "开始任务" : "去打卡"}</Button>
     </Card>
   );
 }
 
-function TaskMini({ task, reason, status }: { task: TrainingTask; reason?: string; status: string }) {
+function TaskMini({ task, reason, status, plainReward = false, hideStatus = false }: { task: TrainingTask; reason?: string; status: string; plainReward?: boolean; hideStatus?: boolean }) {
   return (
     <div className="task-mini">
       <div className="task-head">
@@ -642,8 +708,8 @@ function TaskMini({ task, reason, status }: { task: TrainingTask; reason?: strin
       <p>{task.description}</p>
       {reason && <p className="ai-reason">AI 推荐理由：{reason}</p>}
       <div className="task-foot">
-        <Tag tone="orange">{rewardText(task)}</Tag>
-        <Tag tone={status === "已完成" ? "green" : "muted"}>{status}</Tag>
+        {plainReward ? <span className="reward-plain">{rewardText(task)}</span> : <Tag tone="orange">{rewardText(task)}</Tag>}
+        {!hideStatus && <Tag tone={status === "已完成" ? "green" : "muted"}>{status}</Tag>}
       </div>
     </div>
   );
@@ -671,8 +737,8 @@ function RewardModal({ reward, onAchievements, onContinue }: { reward: RewardPay
   );
 }
 
-function Header({ title, subtitle }: { title: string; subtitle: string }) {
-  return <header className="page-header"><p className="eyebrow">FitQuest</p><h1>{title}</h1><span>{subtitle}</span></header>;
+function Header({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
+  return <header className={action ? "page-header with-action" : "page-header"}><div><p className="eyebrow">FitQuest</p><h1>{title}</h1><span>{subtitle}</span></div>{action}</header>;
 }
 
 function SectionTitle({ icon: Icon, title, action }: { icon: LucideIcon; title: string; action?: ReactNode }) {
