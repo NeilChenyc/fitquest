@@ -45,7 +45,7 @@ The MVP combines several tightly coupled product surfaces: first-run profile set
 
 4. Use local application state for profile, generated plan, check-ins, rewards, and interaction feedback.
 
-   Rationale: The Demo explicitly allows frontend-simulated data. Local state is enough to show XP, coins, streak, task status, team progress, feed insertion, badge progress, and button feedback in the same session.
+   Rationale: The Demo explicitly allows frontend-simulated data. Local state is enough to show XP, streak, task status, team progress, feed insertion, badge progress, and button feedback in the same session.
 
    Alternative considered: browser localStorage persistence. It can be added if useful, but the MVP contract does not require persistence across reloads.
 

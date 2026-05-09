@@ -23,20 +23,19 @@
 
 ## 4. Onboarding and Plan Generation
 
-- [x] 4.1 Build the first-run setup page with height, weight, experience, goals, frequency, and duration controls.
-- [x] 4.2 Display live BMI value, status label, and BMI disclaimer after height and weight entry.
+- [x] 4.1 Build the first-run setup page with height, weight, experience, goals, and frequency controls.
+- [x] 4.2 Display live BMI value and status label after height and weight entry.
 - [x] 4.3 Save profile data and generate the weekly plan when the user taps 生成我的训练计划.
-- [x] 4.4 Support 调整目标 by returning to setup with existing profile values.
-- [x] 4.5 Support 重新生成计划 by refreshing the plan and recommendations from current profile data.
+- [x] 4.4 Support 重新生成计划 by returning to setup with existing profile values.
 
 ## 5. Dashboard and Task Center
 
-- [x] 5.1 Build Dashboard user status card with name, level/title, XP progress, coins, streak, profile, BMI, and goals.
-- [x] 5.2 Build Dashboard AI plan summary card with current goals, weekly plan statement, weekly focus, and reason.
-- [x] 5.3 Build today's task card with task metadata, AI reason, reward, status, and 去打卡 action.
-- [x] 5.4 Build weekly plan card with day, task, type, and completion status.
+- [x] 5.1 Build Dashboard user status card with name, level/title, XP progress, streak, profile, BMI, and goals.
+- [x] 5.2 Build Dashboard AI weekly plan card with current goals, weekly plan statement, weekly focus, and day-by-day trainings.
+- [x] 5.3 Build today's training card with task metadata, AI reason, and 去打卡 action.
+- [x] 5.4 Build weekly plan layout with day, one or more trainings, duration, and completion status.
 - [x] 5.5 Build team progress and friend activity preview cards on Dashboard.
-- [x] 5.6 Build task center tabs for recommended tasks and all training categories.
+- [x] 5.6 Build training center tabs and search for recommended trainings and all training categories.
 - [x] 5.7 Build reusable task cards with metadata, status, AI reason where applicable, and check-in action.
 
 ## 6. Check-in and Rewards
@@ -44,7 +43,7 @@
 - [x] 6.1 Build check-in page with task selector from weekly plan and fixed library.
 - [x] 6.2 Show selected task information, reward, recommendation reason, editable actual duration, feeling selector, and public toggle.
 - [x] 6.3 Implement 完成打卡 validation and reward modal.
-- [x] 6.4 Update XP, coins, streak, today task status, weekly plan status, team progress, feed, and badge progress after check-in.
+- [x] 6.4 Update XP, streak, today task status, weekly plan status, team progress, feed, and badge progress after check-in.
 - [x] 6.5 Implement reward modal actions for 查看成就 and 继续运动.
 - [x] 6.6 Update level/title display when XP crosses level thresholds.
 

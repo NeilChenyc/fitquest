@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: First-run setup captures fitness profile
-The system SHALL present a first-run setup page that captures height, weight, exercise experience, one or more exercise goals, weekly exercise frequency, and single-session duration.
+The system SHALL present a first-run setup page that captures height, weight, exercise experience, one or more exercise goals, and weekly exercise frequency.
 
 #### Scenario: User completes setup fields
 - **WHEN** a first-time user opens the app and enters valid profile selections
@@ -12,18 +12,14 @@ The system SHALL present a first-run setup page that captures height, weight, ex
 - **THEN** the system stores all selected goals for recommendation and display
 
 ### Requirement: BMI display uses profile inputs
-The system SHALL calculate and display BMI after the user enters height and weight, and SHALL label BMI as an intensity reference only, not a medical judgment.
+The system SHALL calculate and display BMI after the user enters height and weight.
 
 #### Scenario: BMI is calculated
 - **WHEN** the user enters height `178 cm` and weight `72 kg`
 - **THEN** the system displays a BMI value near `22.7` and a normal-status style label
 
-#### Scenario: BMI disclaimer is visible
-- **WHEN** BMI is displayed on the setup page
-- **THEN** the system shows that BMI is only used as a task intensity reference and is not medical judgment
-
 ### Requirement: Fixed training library is canonical
-The system SHALL provide a fixed training library grouped by cardio, strength, mixed training, and ball sports, with each task containing name, type, description, difficulty, duration, XP reward, and coin reward.
+The system SHALL provide a fixed training library grouped by cardio, strength, mixed training, and ball sports, with each task containing name, type, description, difficulty, duration, and XP reward.
 
 #### Scenario: Training library categories are available
 - **WHEN** the system loads training data
@@ -31,10 +27,10 @@ The system SHALL provide a fixed training library grouped by cardio, strength, m
 
 #### Scenario: Task metadata is preserved
 - **WHEN** a training task is used in a plan, task center, or check-in
-- **THEN** the system uses the original task duration, difficulty, XP reward, and coin reward from the fixed library
+- **THEN** the system uses the original task duration, difficulty, and XP reward from the fixed library
 
 ### Requirement: Recommendation generates weekly plan from fixed library
-The system SHALL generate a weekly training plan from the fixed training library according to the user's profile, selected goals, exercise experience, weekly frequency, and session duration.
+The system SHALL generate a weekly training plan from the fixed training library according to the user's profile, selected goals, exercise experience, weekly frequency, and the default session duration preference.
 
 #### Scenario: Plan frequency matches user selection
 - **WHEN** the user selects 每周 4 次 and generates a plan
@@ -63,13 +59,9 @@ The system SHALL output a goal summary, weekly plan, today's task, recommended t
 - **WHEN** the task center displays recommended tasks
 - **THEN** each recommended task includes a reason tied to the user's selected goals, experience, or duration preference
 
-### Requirement: Plan regeneration and goal adjustment are supported
-The system SHALL allow users to regenerate the plan from the current profile and return to setup to adjust goals or training preferences.
+### Requirement: Plan regeneration is supported through setup
+The system SHALL allow users to return to setup, edit profile values, and generate a new plan.
 
 #### Scenario: User regenerates plan
 - **WHEN** the user selects 重新生成计划
-- **THEN** the system generates a refreshed weekly plan from current profile data and updates Dashboard and task center recommendations
-
-#### Scenario: User adjusts goals
-- **WHEN** the user selects 调整目标
 - **THEN** the system returns to the setup page with existing profile values available for editing

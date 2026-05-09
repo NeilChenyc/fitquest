@@ -1,19 +1,14 @@
 import { trainingLibrary } from "./data";
-import type { Difficulty, DurationPreference, Frequency, GeneratedPlan, Goal, Profile, RecommendedTask, TaskCategory, TrainingTask } from "./types";
+import type { Difficulty, DurationPreference, Frequency, GeneratedPlan, Goal, Profile, RecommendedTask, TaskCategory, TrainingTask, WeekEntry, WeekPlanDay } from "./types";
 import { calculateBmi } from "./utils";
+
+const weekDays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"] as const;
 
 const frequencyMap: Record<Frequency, number> = {
   "每周 2 次": 2,
   "每周 3 次": 3,
   "每周 4 次": 4,
   "每周 5 次以上": 5,
-};
-
-const dayMap: Record<number, string[]> = {
-  2: ["周二", "周六"],
-  3: ["周一", "周三", "周六"],
-  4: ["周一", "周三", "周五", "周日"],
-  5: ["周一", "周二", "周四", "周六", "周日"],
 };
 
 const durationTarget: Record<DurationPreference, number> = {
@@ -41,7 +36,9 @@ export function generatePlan(profile: Profile): GeneratedPlan {
   const bmi = calculateBmi(profile.height, profile.weight);
   const sorted = [...trainingLibrary].sort((a, b) => scoreTask(b, profile, target, bmi) - scoreTask(a, profile, target, bmi));
   const count = frequencyMap[profile.frequency];
-  const days = dayMap[count];
+  const todayIndex = getTodayIndex();
+  const scheduledIndices = buildScheduleIndices(count, todayIndex);
+  const scheduledDays = scheduledIndices.map((index) => weekDays[index]);
   const selected: TrainingTask[] = [];
 
   for (const candidate of sorted) {
@@ -63,12 +60,22 @@ export function generatePlan(profile: Profile): GeneratedPlan {
   }));
 
   const planDays = selected.map((task, index) => ({
-    id: `${days[index]}-${task.id}`,
-    day: days[index],
+    id: `${scheduledDays[index]}-${task.id}`,
+    day: scheduledDays[index],
     task,
     reason: reasonForTask(task, profile),
     status: "未完成" as const,
   }));
+
+  const week = buildWeekPlan({
+    scheduledIndices,
+    selected,
+    planDays,
+    sorted,
+    profile,
+  });
+
+  const today = planDays.find((day) => day.day === weekDays[todayIndex]) ?? planDays[0];
 
   return {
     goalSummary: profile.goals.join(" + "),
@@ -76,9 +83,92 @@ export function generatePlan(profile: Profile): GeneratedPlan {
     weeklyFocus: weeklyFocus(profile.goals),
     overallReason: overallReason(profile.goals, profile.experience),
     days: planDays,
-    today: planDays[0],
+    week,
+    today,
     recommendations,
   };
+}
+
+function buildWeekPlan(args: {
+  scheduledIndices: number[];
+  selected: TrainingTask[];
+  planDays: GeneratedPlan["days"];
+  sorted: TrainingTask[];
+  profile: Profile;
+}): WeekPlanDay[] {
+  const { scheduledIndices, selected, planDays, sorted, profile } = args;
+  const dayTaskMap = new Map(planDays.map((day) => [day.day, day]));
+  const strengthAddons = sorted
+    .filter((task) => task.category === "力量训练" && task.difficulty !== "挑战" && !selected.some((picked) => picked.id === task.id))
+    .slice(0, scheduledIndices.length >= 4 ? 2 : 1);
+  const addOnTargets = scheduledIndices
+    .filter((index) => dayTaskMap.get(weekDays[index])?.task.category !== "力量训练")
+    .slice(0, strengthAddons.length);
+
+  const week = weekDays.map((day) => {
+    const planned = dayTaskMap.get(day);
+    const entries: WeekEntry[] = [];
+
+    if (planned) {
+      entries.push({
+        id: planned.id,
+        kind: "task",
+        title: planned.task.name,
+        description: planned.task.description,
+        duration: planned.task.duration,
+        status: planned.status,
+        task: planned.task,
+        reason: planned.reason,
+      });
+    } else {
+      entries.push({
+        id: `${day}-recovery`,
+        kind: "recovery",
+        title: "恢复日",
+        description: "安排拉伸、散步或自由活动，给身体一点恢复空间。",
+        duration: null,
+        status: "恢复日",
+      });
+    }
+
+    return { day, entries };
+  });
+
+  addOnTargets.forEach((targetIndex, index) => {
+    const task = strengthAddons[index];
+    if (!task) return;
+    const targetDay = week[targetIndex];
+    if (!targetDay) return;
+    targetDay.entries.push({
+      id: `${targetDay.day}-${task.id}-bonus`,
+      kind: "task",
+      title: task.name,
+      description: `${task.description} 作为本周的短时力量补充。`,
+      duration: task.duration,
+      status: "未完成",
+      task,
+      reason: reasonForTask(task, profile),
+    });
+  });
+
+  return week;
+}
+
+function buildScheduleIndices(count: number, todayIndex: number): number[] {
+  const offsets = count === 2
+    ? [0, 3]
+    : count === 3
+      ? [-2, 0, 2]
+      : count === 4
+        ? [-3, -1, 0, 2]
+        : [-3, -1, 0, 2, 4];
+
+  return [...new Set(offsets.map((offset) => (todayIndex + offset + 7) % 7))].sort((a, b) => a - b);
+}
+
+function getTodayIndex() {
+  const day = new Date().getDay();
+  return day === 0 ? 6 : day - 1;
 }
 
 function scoreTask(task: TrainingTask, profile: Profile, target: number, bmi: number): number {

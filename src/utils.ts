@@ -32,7 +32,7 @@ export function levelProgress(xp: number): number {
 }
 
 export function rewardText(task: TrainingTask): string {
-  return `+${task.xp} XP，+${task.coins} 金币`;
+  return `+${task.xp} XP`;
 }
 
 export function progress(current: number, target: number): number {

@@ -1,0 +1,67 @@
+<svg width="128" height="32" viewBox="0 0 128 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="neil-frame-a">
+      <rect x="10" y="4" width="12" height="4" fill="#1E2A28"/>
+      <rect x="8" y="8" width="16" height="8" fill="#F0D5BD"/>
+      <rect x="8" y="6" width="16" height="4" fill="#1E2A28"/>
+      <rect x="10" y="10" width="2" height="2" fill="#1E2A28"/>
+      <rect x="20" y="10" width="2" height="2" fill="#1E2A28"/>
+      <rect x="12" y="16" width="8" height="2" fill="#1E2A28"/>
+      <rect x="8" y="18" width="16" height="8" fill="#0F766E"/>
+      <rect x="6" y="20" width="2" height="8" fill="#F0D5BD"/>
+      <rect x="24" y="20" width="2" height="8" fill="#F0D5BD"/>
+      <rect x="10" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="18" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="8" y="30" width="8" height="2" fill="#C66A12"/>
+      <rect x="16" y="30" width="8" height="2" fill="#C66A12"/>
+    </g>
+    <g id="neil-frame-b">
+      <rect x="10" y="4" width="12" height="4" fill="#1E2A28"/>
+      <rect x="8" y="8" width="16" height="8" fill="#F0D5BD"/>
+      <rect x="8" y="6" width="16" height="4" fill="#1E2A28"/>
+      <rect x="10" y="10" width="2" height="2" fill="#1E2A28"/>
+      <rect x="20" y="10" width="2" height="2" fill="#1E2A28"/>
+      <rect x="12" y="16" width="8" height="2" fill="#1E2A28"/>
+      <rect x="8" y="18" width="16" height="8" fill="#0F766E"/>
+      <rect x="4" y="22" width="2" height="6" fill="#F0D5BD"/>
+      <rect x="26" y="18" width="2" height="10" fill="#F0D5BD"/>
+      <rect x="10" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="18" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="8" y="30" width="8" height="2" fill="#C66A12"/>
+      <rect x="16" y="30" width="8" height="2" fill="#C66A12"/>
+    </g>
+    <g id="neil-frame-c">
+      <rect x="10" y="4" width="12" height="4" fill="#1E2A28"/>
+      <rect x="8" y="8" width="16" height="8" fill="#F0D5BD"/>
+      <rect x="8" y="6" width="16" height="4" fill="#1E2A28"/>
+      <rect x="10" y="10" width="2" height="2" fill="#1E2A28"/>
+      <rect x="20" y="10" width="2" height="2" fill="#1E2A28"/>
+      <rect x="12" y="16" width="8" height="2" fill="#1E2A28"/>
+      <rect x="8" y="18" width="16" height="8" fill="#0F766E"/>
+      <rect x="6" y="18" width="2" height="10" fill="#F0D5BD"/>
+      <rect x="24" y="22" width="2" height="6" fill="#F0D5BD"/>
+      <rect x="10" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="18" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="8" y="30" width="8" height="2" fill="#C66A12"/>
+      <rect x="16" y="30" width="8" height="2" fill="#C66A12"/>
+    </g>
+    <g id="neil-frame-d">
+      <rect x="10" y="4" width="12" height="4" fill="#1E2A28"/>
+      <rect x="8" y="8" width="16" height="8" fill="#F0D5BD"/>
+      <rect x="8" y="6" width="16" height="4" fill="#1E2A28"/>
+      <rect x="12" y="10" width="8" height="2" fill="#1E2A28"/>
+      <rect x="12" y="16" width="8" height="2" fill="#1E2A28"/>
+      <rect x="8" y="18" width="16" height="8" fill="#0F766E"/>
+      <rect x="6" y="20" width="2" height="8" fill="#F0D5BD"/>
+      <rect x="24" y="20" width="2" height="8" fill="#F0D5BD"/>
+      <rect x="10" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="18" y="26" width="4" height="6" fill="#182321"/>
+      <rect x="8" y="30" width="8" height="2" fill="#C66A12"/>
+      <rect x="16" y="30" width="8" height="2" fill="#C66A12"/>
+    </g>
+  </defs>
+  <use href="#neil-frame-a" x="0" />
+  <use href="#neil-frame-b" x="32" />
+  <use href="#neil-frame-c" x="64" />
+  <use href="#neil-frame-d" x="96" />
+</svg>

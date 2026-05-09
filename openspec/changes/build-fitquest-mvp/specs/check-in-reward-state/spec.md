@@ -23,22 +23,22 @@ The check-in page SHALL capture actual exercise duration, exercise feeling, and 
 - **THEN** the system records one of 轻松, 正常, 有点累, or 很累 as the user's feeling
 
 ### Requirement: Completing check-in grants rewards
-The system SHALL show a reward modal after successful check-in with task name, gained XP, gained coins, streak increment, and badge progress message.
+The system SHALL show a reward modal after successful check-in with task name, gained XP, streak increment, and badge progress message.
 
 #### Scenario: Reward modal appears
 - **WHEN** the user taps 完成打卡 with a valid selected task
-- **THEN** the system displays a success modal containing XP reward, coin reward, streak increment, and badge progress feedback
+- **THEN** the system displays a success modal containing XP reward, streak increment, and badge progress feedback
 
 #### Scenario: Modal actions navigate appropriately
 - **WHEN** the reward modal is visible
 - **THEN** 查看成就 navigates to achievements and 继续运动 returns the user to task discovery or check-in continuation
 
 ### Requirement: Check-in updates demo state
-The system SHALL update XP, coins, streak, today task status, weekly plan task status, team progress, friend activity, and badge progress after check-in.
+The system SHALL update XP, streak, today task status, weekly plan task status, team progress, friend activity, and badge progress after check-in.
 
 #### Scenario: User rewards are updated
 - **WHEN** a check-in completes
-- **THEN** the user's XP increases by the selected task's XP and coins increase by the selected task's coin reward
+- **THEN** the user's XP increases by the selected task's XP reward
 
 #### Scenario: Plan and today statuses are updated
 - **WHEN** a checked-in task matches today's task or a weekly plan item

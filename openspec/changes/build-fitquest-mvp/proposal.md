@@ -11,7 +11,7 @@ FitQuest needs a deployable mobile-first Web App MVP that turns exercise plannin
 - Add Dashboard cards for user status, AI plan summary, today's task, weekly plan, team progress, and friend activity.
 - Add task center tabs for recommended tasks and the full training library.
 - Add check-in flow with selected task details, duration/mood/privacy inputs, reward modal, and simulated state updates.
-- Add achievement badges, level/XP/coin/streak progress, friend feed, team challenge information, and leaderboards.
+- Add achievement badges, level/XP/streak progress, friend feed, team challenge information, and leaderboards.
 - Exclude real login, database, GPS, health integrations, payments, real invites, campus verification, and admin systems.
 
 ## Capabilities
@@ -20,7 +20,7 @@ FitQuest needs a deployable mobile-first Web App MVP that turns exercise plannin
 
 - `user-onboarding-plan-generation`: First-run profile capture, BMI display, fixed training library, and weekly plan/recommendation generation.
 - `dashboard-task-center`: Mobile app navigation, Dashboard, weekly plan display, recommended task cards, and categorized training library browsing.
-- `check-in-reward-state`: Exercise check-in flow, reward feedback, and simulated XP/coins/streak/task/team/feed state updates.
+- `check-in-reward-state`: Exercise check-in flow, reward feedback, and simulated XP/streak/task/team/feed state updates.
 - `achievement-social-leaderboards`: Badge wall, gamified level display, friend interactions, team challenge progress, and leaderboard presentation.
 
 ### Modified Capabilities
